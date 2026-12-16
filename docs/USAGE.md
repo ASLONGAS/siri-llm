@@ -1,6 +1,6 @@
 # 使用说明
 
-Surge、Loon、Quantumult X、Stash 通用：把 Siri 的通用问答和画图（原本转给千问）改成用你自己的大模型。**不需要服务器**。
+Surge、Loon、Quantumult X、Stash、Shadowrocket 通用：把 Siri 的通用问答和画图（原本转给千问）改成用你自己的大模型。**不需要服务器**。
 
 支持 Grok、Claude、GPT、Gemini、DeepSeek，以及任何 OpenAI 兼容或 Claude 格式的中转；还可以在设置面板里添加任意多份[自定义服务商](#自定义服务商)（OpenAI 兼容、OpenAI Responses、Claude 格式、Azure OpenAI，常用服务有模板，不用自己查地址）。密钥和模型名可以在模块参数里填，也可以在手机浏览器里打开的[设置面板](#设置面板)里改和测试；状态看 Surge 面板。脚本基于 [util](https://github.com/NSNanoCat/util)（`fetch` / `done` / `Storage` / `Console` / `time`）。
 
@@ -30,9 +30,9 @@ Surge、Loon、Quantumult X、Stash 通用：把 Siri 的通用问答和画图�
 
 自己构建、或把脚本放进本地的配置目录，见[开发说明](DEVELOPMENT.md#自己托管脚本)。
 
-## Loon、Quantumult X、Stash
+## Loon、Quantumult X、Stash、Shadowrocket
 
-这三个工具各有一份配置文件，链接见[首页](../README.md#安装)。脚本和功能与 Surge 相同，下文以 Surge 为例，「模块参数」「Surge 面板」「Surge 日志」换成对应工具的说法。不同的地方：
+这几个工具各有一份配置文件，链接见[首页](../README.md#安装)。脚本和功能与 Surge 相同，下文以 Surge 为例，「模块参数」「Surge 面板」「Surge 日志」换成对应工具的说法。不同的地方：
 
 | 工具 | 参数 | 状态 |
 | --- | --- | --- |
@@ -40,10 +40,12 @@ Surge、Loon、Quantumult X、Stash 通用：把 Siri 的通用问答和画图�
 | Loon | 插件参数，用法同下 | 设置面板的概览页 |
 | Quantumult X | 没有，只用设置面板 | 设置面板的概览页 |
 | Stash | 覆写参数（Stash 5.0 起），在覆写详情的「参数」里改，点「保存并应用」生效 | 首页的磁贴，点一下打开设置面板 |
+| Shadowrocket | 没有，只用设置面板 | 设置面板的概览页 |
 
-- 脚本要用网址：这三个工具不能像 Surge 那样把脚本放进本地配置目录。
+- 脚本要用网址：Loon、Quantumult X、Stash 不能像 Surge 那样把脚本放进本地配置目录；Shadowrocket 也请用网址安装。
 - Stash 的覆写参数：四个接管开关是开关，服务商、中转格式、日志等级是单选列表，其余是输入框。覆写参数是 Stash 5.0 起的功能。
-- 设置面板里的「恢复为模块参数」，Loon 叫「恢复为插件参数」，Stash 叫「恢复为覆写参数」，Quantumult X 叫「恢复为默认值」。
+- 设置面板里的「恢复为模块参数」，Loon 叫「恢复为插件参数」，Stash 叫「恢复为覆写参数」，Quantumult X 和 Shadowrocket 叫「恢复为默认值」。
+- Shadowrocket 请装专用的 `Siri.LLM.shadowrocket.sgmodule`，不要装 Surge 的那份。需要 2.2.78 及以上，脚本在它的 WebView 引擎里运行。`Policy` 在小火箭上没验证过，建议留空。
 - Quantumult X 的脚本没法把请求原样放行：接管开关关了、请求看不懂时，脚本自己把原请求重发给千问，再把千问的回答交回去。
 
 ## 模块参数
@@ -337,6 +339,7 @@ iOS 的写作工具里的「撰写」也用千问。它和 Siri 发到同一个�
 - **没有联网、文件、紧急呼叫这些工具。** Siri 请求里带的这几个工具声明会被忽略。问天气、新闻这类需要实时数据的问题，模型可能会编造答案。
 - **真机上验证过文字回答**（iOS 27.3 的 Siri 能正常显示，Surge 和 Loon 都试过）。续聊和 Gemini 画图的写法由 [@Rabbit-Spec](https://github.com/Rabbit-Spec) 在 iOS 和 Mac 上测试过。其余画图（Siri 能不能从本地地址取到图片）和设置页的账号名还没有在真机上验证。
 - **Quantumult X、Stash 的脚本没有在真机上用过。** Quantumult X 的远程重写导入由 [@macdaox](https://github.com/macdaox) 在真机上试过，正常；配置文件的写法对照各家官方文档，脚本在模拟的运行环境里跑过。没验证的有：Quantumult X 的「原样放行」和存大图、Stash 磁贴点一下跳到面板、Stash 的覆写参数（表单显示，以及脚本的 `argument` 里 `${args.名称|json}` 能不能被代入：官方文档只给了定时脚本的例子）。
+- **Shadowrocket 的脚本没有在真机上用过。** 小火箭没有官方的模块文档，写法依据官方更新日志（WebView 引擎自 2.2.78 起支持）和 [@lijedi](https://github.com/lijedi) 在真机上跑通的配置；脚本在模拟的运行环境里跑过。没验证的有：整套脚本能不能在小火箭的 WebView 引擎里运行、设置面板页面、画图（更新日志里「脚本提前返回二进制响应」的修复在 2.2.83 测试版，更早的版本可能不对）、`Policy`（util 把它写成 `X-Surge-Proxy` 请求头，小火箭认不认没查到）。
 - **Quantumult X 上，模型最好在 10 秒内答完。** 官方示例配置写明，脚本发请求（`$task.fetch`）默认 10 秒超时，没有写怎么调大，所以把 `Timeout` 调大不一定有用。这一条依据官方说明，没有在真机上量过。答得慢的模型和画图可能被中途断开，提示「连不上模型服务」；请选响应快的模型，或在设置里调低「回答长度上限」。
 - **创作还没有在真机上用过。** 请求格式和响应格式都对照了真实抓包（响应有自动测试和样本对照），但输出格式靠提示词约定，不是接口的 JSON 模式，不同模型遵守得不一样；没遵守时退回默认的三条建议。
 - **视觉智能在 iOS 27.3 的真机上用过**，首次识图和追问都能显示。请求格式和响应格式对照了真实抓包（响应有自动测试对照）；追问带上照片是照抓包改的，还没有在真机上再试。能不能识图取决于你选的模型；真实响应里的「来源」标注事件没有模拟。
