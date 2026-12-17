@@ -53,6 +53,28 @@ Surge、Loon、Quantumult X、Stash、Shadowrocket 通用：把 Siri 的通用�
 - Shadowrocket 更新模块后如果不再接管，重新创建一次 HTTPS 解密证书即可恢复。
 - Quantumult X 的脚本没法把请求原样放行：接管开关关了、请求看不懂时，脚本自己把原请求重发给千问，再把千问的回答交回去。
 
+## macOS
+
+Mac 上也能用，安装方法和手机一样。有两处不同：
+
+- **打开设置面板**：Mac 上没有「设置 → 千问 → 反馈与申诉」，直接在浏览器里打开 `https://oauth2-open.qianwen.com/gateway/oauth/banned`。
+- **证书要信任到「系统」级**：证书只信任在「登录」钥匙串（用户级）里时，Siri 会报「千问不可用」，设置面板的请求统计一直是 0。据反馈，实际向千问发请求的是系统扩展 `BlackPowderInferenceExtension`，它以系统账户 `_modelmanagerd` 运行（不是登录用户），不认用户级信任。
+
+用命令行把证书设为系统级信任（需要管理员密码，可能还会弹窗再确认一次）：
+
+```bash
+security find-certificate -c "证书名" -p ~/Library/Keychains/login.keychain-db > ~/ca.pem
+sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain ~/ca.pem
+security dump-trust-settings -d
+```
+
+- 「证书名」是钥匙串里那张证书的名称，Shadowrocket 生成的以 `Shadowrocket` 开头。
+- 最后一条命令能列出这张证书，就算设好了。
+- 据反馈，在「钥匙串访问」里给「系统」钥匙串中的同一张证书设「始终信任」没有生效（写进去的仍是用户级信任），所以用命令行。
+- 系统级信任对这台 Mac 上的所有账户和系统组件生效。不用时，用 `sudo security remove-trusted-cert -d ~/ca.pem` 撤销。
+- 重新生成证书后，要再做一遍。
+- 以上是在 Shadowrocket（Mac 版 2.2.93，macOS 27.3）上遇到并解决的，其他工具的 Mac 版没验证过；如果也报「千问不可用」，先检查证书是不是系统级信任。
+
 ## 模块参数
 
 装好后在 Surge 的模块里点「参数」。想换模型，改 `Provider`（和对应的模型名）就行。
