@@ -56,7 +56,7 @@ src/config.mjs       参数解析与校验
 src/providers.mjs    服务商表（想再兼容一家，在这里加一行；`textOnly` 标出不能识图的型号，`body` 是对话请求里固定带的参数，`serverTools` 是服务商自己执行的工具，用户打开 `WebSearch` 才带上）
 src/custom.mjs       自定义服务商：设置项的名字、接口格式和模板、请求头 / 请求体参数的校验、整理成配置
 src/urls.mjs         服务商地址的整理（自动补 /v1、Azure 的资源地址和 api-version、认 Google 的地址）
-src/llm.mjs          构造请求、解析 OpenAI / Claude 两种格式的返回（含工具调用和网址引用）、请求被对方断开、上游回 503 时重发一次（fetchWithRetry）
+src/llm.mjs          构造请求、解析 OpenAI（对话、Responses）/ Claude / Gemini 原生四种格式的返回（含工具调用和网址引用）、请求被对方断开、上游回 503 时重发一次（fetchWithRetry）
 src/image.mjs        画图工具、画图接口（Google 地址走 Gemini 原生 :generateContent，其余是 /images/generations）、把图片存到本地；生成加下载共用一份时间额度
 src/balance.mjs      余额查询（带缓存）
 src/siri.mjs         Siri（千问协议）的请求解析与响应事件生成（文字、画图、来源卡片）
