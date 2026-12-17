@@ -83,3 +83,4 @@ Bundles [@nsnanocat/util](https://github.com/NSNanoCat/util) (Apache-2.0); see [
 - [@lijedi](https://github.com/lijedi): provided a real-device Shadowrocket configuration for text Q&A (WebView engine, reading request body); the script-engine implementation follows it.
 - [@shine1973](https://github.com/shine1973): implemented DeepSeek web search and source citation cards.
 - [@imbbbbb](https://github.com/imbbbbb): provided emotional support and encouragement.
+- [@flipped0119](https://github.com/flipped0119): submitted the PR for Responses format in relay, broader web search, and default JPEG for gpt-image ([#4](https://github.com/SirilLM/siri-llm/pull/4)).

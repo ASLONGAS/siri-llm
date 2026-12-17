@@ -83,3 +83,4 @@ Surge 和 Stash 的脚本默认一天更新一次，想马上用新版，在工�
 - [@lijedi](https://github.com/lijedi)：提供了小火箭真机跑通文字问答的配置（WebView 引擎、读请求体），脚本引擎的写法参照了它。
 - [@shine1973](https://github.com/shine1973)：提交了 DeepSeek 联网搜索和来源引用卡片的实现。
 - [@imbbbbb](https://github.com/imbbbbb)：提供了情感支持和精神鼓励。
+- [@flipped0119](https://github.com/flipped0119)：提交了中转支持 Responses 格式、通用联网搜索及 gpt-image 默认 JPEG 的 PR（[#4](https://github.com/SirilLM/siri-llm/pull/4)）。
