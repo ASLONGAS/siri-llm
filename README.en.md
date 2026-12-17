@@ -21,8 +21,8 @@ Works with Surge, Loon, Quantumult X, Stash, and Shadowrocket: replace Siri's ge
 
 The "Compose" feature in Writing Tools and Visual Intelligence are also covered. Each feature can be toggled separately; when disabled, it falls back to Qwen as before.
 Supports Grok, Claude, GPT, Gemini, DeepSeek, plus OpenAI-compatible and Claude-format relays, and you can add custom providers.
-Responses, Claude formats, and DeepSeek can enable web search, with source cards attached to answers.
-Gemini, ChatGPT, and Grok can edit the photos you send.
+Grok, ChatGPT, Gemini, Claude, DeepSeek, and relays in Responses or Claude format can enable web search, with source cards attached to answers.
+Gemini, ChatGPT, and Grok can edit the photos you send or the image you just drew.
 
 ## Opening the Settings Panel
 
@@ -90,7 +90,7 @@ Thanks to all contributors:
 - [@lijedi](https://github.com/lijedi): provided a real-device Shadowrocket configuration for text Q&A (WebView engine, reading request body); the script-engine implementation follows it.
 - [@shine1973](https://github.com/shine1973): implemented DeepSeek web search and source citation cards.
 - [@flipped0119](https://github.com/flipped0119): contributed the Responses format for relays, web search for the Responses and Claude formats, and default JPEG for gpt-image, and tested on their own relay.
-- [@BlankShuvi](https://github.com/BlankShuvi): contributed image editing based on the original photo (Gemini, ChatGPT, Grok) and tested it against the real Gemini API.
+- [@BlankShuvi](https://github.com/BlankShuvi): contributed image editing based on the original photo (Gemini, ChatGPT, Grok), follow-up image editing, web search in Visual Intelligence, automatic switching between web search and image generation, and thinking-intensity settings, and tested them against the real Gemini API.
 - [@yilee](https://github.com/yilee): fixed the image generation path when a full chat endpoint URL is entered.
 - [@find-deer-by-dust](https://github.com/find-deer-by-dust): tested the features on a real device with Shadowrocket 2.2.93 and iOS 27.3, and reported how the account name refreshes and the failure after a module update.
 - [@TFOjojo](https://github.com/TFOjojo): found the limit on sending web search and image generation together by testing the real DeepSeek API, and suggested improvements.
