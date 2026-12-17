@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { surge } from "./surge-global.mjs";
 import { bytesToBase64 } from "../src/bytes.mjs";
 import { IMAGE_HOST, IMAGE_PATH } from "../src/constants.mjs";
-import { MAX_IMAGE_BYTES, buildImageRequest, generateImage, inspectImage, parseImageResponse, publishImage } from "../src/image.mjs";
+import { MAX_EDIT_IMAGES, MAX_IMAGE_BYTES, buildImageRequest, generateImage, inspectImage, parseImageResponse, publishImage, sourceImages } from "../src/image.mjs";
 import { loadImage } from "../src/state.mjs";
 import { fakeJpeg, fakePng, reply, startFakeProvider, startUpstream, stubHttp } from "./helpers.mjs";
 
@@ -250,4 +250,61 @@ test("generateImage：生成已经用完了时间，下载也至少给 1 秒", a
 		got.map(options => options.timeout),
 		[1],
 	);
+});
+
+test("sourceImages：只取最近一条带照片的消息且上限 4 张", () => {
+	const img = n => ({ type: "image", mime: "image/jpeg", data: `DATA${n}` });
+	const messages = [
+		{ role: "user", parts: [img(0), { type: "text", text: "旧图" }] },
+		{ role: "assistant", parts: [{ type: "text", text: "看到了" }] },
+		{ role: "user", parts: [img(1), img(2), img(3), img(4), img(5), { type: "text", text: "新图" }] },
+		{ role: "user", parts: [{ type: "text", text: "追问改图" }] },
+	];
+	assert.equal(sourceImages(messages).length, MAX_EDIT_IMAGES);
+	assert.deepEqual(
+		sourceImages(messages).map(item => item.data),
+		["DATA1", "DATA2", "DATA3", "DATA4"],
+	);
+	assert.deepEqual(sourceImages([{ role: "user", parts: [{ type: "text", text: "没图" }] }]), []);
+});
+
+test("buildImageRequest（改图）：Gemini 带 inlineData，OpenAI / Grok 走 JSON 版 /images/edits，普通中转直接报错", () => {
+	const photo1 = { mime: "image/jpeg", data: "QUJD" };
+	const photo2 = { mime: "image/png", data: "REVG" };
+
+	const gem = buildImageRequest(geminiCfg(), "change background to beach", [photo1, photo2]);
+	assert.equal(gem.url, `${GOOGLE}/v1beta/models/gemini-nano-banana-3:generateContent`);
+	assert.equal(gem.headers["x-goog-api-key"], "AIza-1");
+	assert.deepEqual(JSON.parse(gem.body), {
+		contents: [{ role: "user", parts: [{ inlineData: { mimeType: "image/jpeg", data: "QUJD" } }, { inlineData: { mimeType: "image/png", data: "REVG" } }, { text: "change background to beach" }] }],
+		generationConfig: { responseModalities: ["IMAGE"] },
+	});
+
+	const oai = buildImageRequest({ baseURL: "https://api.openai.com/v1", key: "sk-o", model: "gpt-image-2.6-flare", extra: { output_format: "jpeg" } }, "add sunglasses", [photo1]);
+	assert.equal(oai.url, "https://api.openai.com/v1/images/edits");
+	assert.deepEqual(JSON.parse(oai.body), {
+		model: "gpt-image-2.6-flare",
+		prompt: "add sunglasses",
+		images: [{ image_url: "data:image/jpeg;base64,QUJD" }],
+		output_format: "jpeg",
+	});
+
+	const grokOne = buildImageRequest({ baseURL: "https://api.x.ai/v1", key: "xai-1", model: "grok-imagine-image-2.0", extra: {} }, "anime style", [photo1]);
+	assert.equal(grokOne.url, "https://api.x.ai/v1/images/edits");
+	assert.deepEqual(JSON.parse(grokOne.body), {
+		model: "grok-imagine-image-2.0",
+		prompt: "anime style",
+		image: { url: "data:image/jpeg;base64,QUJD", type: "image_url" },
+	});
+
+	const grokMany = buildImageRequest({ baseURL: "https://api.x.ai/v1", key: "xai-1", model: "grok-imagine-image-2.0", extra: {} }, "merge", [photo1, photo2]);
+	assert.deepEqual(JSON.parse(grokMany.body).images, [
+		{ url: "data:image/jpeg;base64,QUJD", type: "image_url" },
+		{ url: "data:image/png;base64,REVG", type: "image_url" },
+	]);
+	assert.ok(!("image" in JSON.parse(grokMany.body)));
+
+	for (const baseURL of ["https://relay.example.com/v1", "https://api.openai.com.evil.test/v1", "https://api.x.ai.evil.test/v1", "http://api.openai.com/v1"]) {
+		assert.throws(() => buildImageRequest(imageCfg(baseURL), "edit", [photo1]), /当前绘图服务商不支持改图/, baseURL);
+	}
 });

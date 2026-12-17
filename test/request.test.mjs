@@ -443,6 +443,58 @@ test("画图：Gemini 走原生 :generateContent（不再发 /images/generations
 	assert.deepEqual([state().last.ok, state().last.kind, state().ok], [true, "image", 1]);
 });
 
+test("改图：Siri 带照片提问、以及追问改图都会把原图发给 Gemini；明确不参考原图或追问画新图时不带旧照片", async t => {
+	const edited = fakeJpeg(1024, 768);
+	let mode = "edit";
+	const up = await startFakeProvider({
+		chat: () => ({
+			body:
+				mode === "chat"
+					? openaiReply("这是一只猫")
+					: mode === "fresh"
+						? toolCall({ prompt: "a brand new penguin", caption: "新画的小企鹅", use_input_images: false })
+						: toolCall({ prompt: "put sunglasses on the cat", caption: "已给猫咪加上墨镜", use_input_images: true }),
+		}),
+		other: () => ({ body: { candidates: [{ content: { role: "model", parts: [{ inlineData: { mimeType: "image/jpeg", data: bytesToBase64(edited) } }] }, finishReason: "STOP" }] } }),
+	});
+	t.after(toGoogle(up));
+	surge.reset();
+
+	// 1. 当前轮带照片直接改图
+	const direct = await trigger({ body: siriBody([IMG, { type: "text", text: "帮我给图里的猫戴上墨镜" }]), args: geminiDrawArgs(up) });
+	assert.equal(direct.json.content, "已给猫咪加上墨镜");
+	assert.match(imageUrlOf(direct.frames), /\.jpg$/);
+	const firstDraw = up.requests.filter(r => r.url.includes(":generateContent"))[0];
+	assert.deepEqual(firstDraw.body.contents[0].parts, [{ inlineData: { mimeType: "image/jpeg", data: "QUJDRA==" } }, { text: "put sunglasses on the cat" }]);
+
+	// 2. 先识图再追问改图：从会话前文取出第一轮的照片一起传给改图接口
+	mode = "chat";
+	const seen = await trigger({ body: siriBody([IMG, { type: "text", text: "这是什么" }]), args: geminiDrawArgs(up) });
+	const sid = seen.frames.find(f => f.event === "session.created").data["session.created"].id;
+	mode = "edit";
+	await trigger({ body: { ...ask("帮我把背景换成海滩"), previous_choice_id: "c1" }, url: `https://${SIRI_HOST}/v1/sessions/${sid}/responses`, args: geminiDrawArgs(up) });
+	const followDraw = up.requests.filter(r => r.url.includes(":generateContent"))[1];
+	assert.equal(followDraw.body.contents[0].parts[0].inlineData.data, "QUJDRA==");
+
+	// 3. 带照片会话里追问画全新无关的图（use_input_images: false）：不带旧照片
+	mode = "fresh";
+	await trigger({ body: { ...ask("再帮我画一只全新的小企鹅"), previous_choice_id: "c2" }, url: `https://${SIRI_HOST}/v1/sessions/${sid}/responses`, args: geminiDrawArgs(up) });
+	const freshDraw = up.requests.filter(r => r.url.includes(":generateContent"))[2];
+	assert.deepEqual(freshDraw.body.contents[0].parts, [{ text: "a brand new penguin" }]);
+});
+
+test("改图失败：普通中转绘图服务商不支持改图时，在 Siri 里清晰提示原因", async t => {
+	const up = await startFakeProvider({
+		chat: () => ({ body: toolCall({ prompt: "change background", caption: "已改图", use_input_images: true }) }),
+	});
+	t.after(() => up.close());
+	surge.reset();
+	const { json, frames } = await trigger({ body: siriBody([IMG, { type: "text", text: "帮我换背景" }]), args: drawArgs(up) });
+	assert.match(json.content, /^画图失败\n绘图：中转 · img-1\n原因：当前绘图服务商不支持改图/);
+	assert.ok(!frames.some(f => f.event.includes("image_generator")));
+	assert.deepEqual([state().last.ok, state().last.kind, state().fail], [false, "image", 1]);
+});
+
 test("画图失败：Gemini 只回了文字（没出图）时，原因里带着模型说的话", async t => {
 	const up = await startFakeProvider({
 		chat: () => ({ body: toolCall(PENGUIN) }),
