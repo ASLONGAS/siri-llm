@@ -22,6 +22,7 @@ Works with Surge, Loon, Quantumult X, Stash, and Shadowrocket: replace Siri's ge
 The "Compose" feature in Writing Tools and Visual Intelligence are also covered. Each feature can be toggled separately; when disabled, it falls back to Qwen as before.
 Supports Grok, Claude, GPT, Gemini, DeepSeek, plus OpenAI-compatible and Claude-format relays, and you can add custom providers.
 Responses, Claude formats, and DeepSeek can enable web search, with source cards attached to answers.
+Gemini, ChatGPT, and Grok can edit the photos you send.
 
 ## Opening the Settings Panel
 
@@ -77,6 +78,10 @@ Bundles [@nsnanocat/util](https://github.com/NSNanoCat/util) (Apache-2.0); see [
 
 ## Acknowledgments
 
+Thanks to all contributors:
+
+<a href="https://github.com/Rabbit-Spec"><img src="https://avatars.githubusercontent.com/u/59154499?v=4&s=96" width="48" height="48" alt="Rabbit-Spec" title="Rabbit-Spec"></a> <a href="https://github.com/macdaox"><img src="https://avatars.githubusercontent.com/u/51317376?v=4&s=96" width="48" height="48" alt="macdaox" title="macdaox"></a> <a href="https://github.com/leozvc"><img src="https://avatars.githubusercontent.com/u/1546505?v=4&s=96" width="48" height="48" alt="leozvc" title="leozvc"></a> <a href="https://github.com/lijedi"><img src="https://avatars.githubusercontent.com/u/28985632?v=4&s=96" width="48" height="48" alt="lijedi" title="lijedi"></a> <a href="https://github.com/shine1973"><img src="https://avatars.githubusercontent.com/u/93022214?v=4&s=96" width="48" height="48" alt="shine1973" title="shine1973"></a> <a href="https://github.com/imbbbbb"><img src="https://avatars.githubusercontent.com/u/69034385?v=4&s=96" width="48" height="48" alt="imbbbbb" title="imbbbbb"></a> <a href="https://github.com/flipped0119"><img src="https://avatars.githubusercontent.com/u/46236786?v=4&s=96" width="48" height="48" alt="flipped0119" title="flipped0119"></a> <a href="https://github.com/BlankShuvi"><img src="https://avatars.githubusercontent.com/u/117816152?v=4&s=96" width="48" height="48" alt="BlankShuvi" title="BlankShuvi"></a>
+
 - [@Rabbit-Spec](https://github.com/Rabbit-Spec): contributed fixes for follow-up chat, native Gemini image generation, and retry on interrupted connections, redesigned the settings panel UI, and tested on iOS and Mac.
 - [@macdaox](https://github.com/macdaox): fixed the Quantumult X remote rewrite import error (removed the section header from the config file) and tested on a real device.
 - [@leozvc](https://github.com/leozvc): contributed Shadowrocket support (dedicated module, storage deletion, and platform detection).
@@ -84,3 +89,4 @@ Bundles [@nsnanocat/util](https://github.com/NSNanoCat/util) (Apache-2.0); see [
 - [@shine1973](https://github.com/shine1973): implemented DeepSeek web search and source citation cards.
 - [@imbbbbb](https://github.com/imbbbbb): provided emotional support and encouragement.
 - [@flipped0119](https://github.com/flipped0119): contributed the Responses format for relays, web search for the Responses and Claude formats, and default JPEG for gpt-image, and tested on their own relay.
+- [@BlankShuvi](https://github.com/BlankShuvi): contributed image editing based on the original photo (Gemini, ChatGPT, Grok) and tested it against the real Gemini API.
