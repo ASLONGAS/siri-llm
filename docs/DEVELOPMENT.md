@@ -1,5 +1,7 @@
 # 开发说明
 
+<p align="center"><strong>简体中文</strong> · <a href="DEVELOPMENT.en.md">English</a></p>
+
 ## 命令和目录
 
 ```bash

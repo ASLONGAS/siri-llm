@@ -5,11 +5,12 @@
 <h1 align="center">Siri LLM</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Surge-Supported-orange?style=flat-square" alt="Surge">
-  <img src="https://img.shields.io/badge/Loon-Supported-blue?style=flat-square" alt="Loon">
-  <img src="https://img.shields.io/badge/Quantumult%20X-Supported-brightgreen?style=flat-square" alt="Quantumult X">
-  <img src="https://img.shields.io/badge/Stash-Supported-purple?style=flat-square" alt="Stash">
-  <img src="https://img.shields.io/badge/Shadowrocket-Supported-red?style=flat-square" alt="Shadowrocket">
+  <a href="https://t.me/SurgeCommunity"><img src="https://img.shields.io/badge/Surge-Supported-orange?style=flat-square" alt="Surge"></a>
+  <a href="https://t.me/Loon0x00"><img src="https://img.shields.io/badge/Loon-Supported-blue?style=flat-square" alt="Loon"></a>
+  <a href="https://t.me/egern_app"><img src="https://img.shields.io/badge/Egern-Supported-0d9488?style=flat-square" alt="Egern"></a>
+  <a href="https://t.me/QuanXApp"><img src="https://img.shields.io/badge/Quantumult%20X-Supported-brightgreen?style=flat-square" alt="Quantumult X"></a>
+  <a href="https://t.me/StashFans"><img src="https://img.shields.io/badge/Stash-Supported-purple?style=flat-square" alt="Stash"></a>
+  <a href="https://t.me/ShadowrocketApp"><img src="https://img.shields.io/badge/Shadowrocket-Supported-red?style=flat-square" alt="Shadowrocket"></a>
 </p>
 
 <p align="center"><a href="README.md">简体中文</a> · <strong>English</strong></p>
@@ -57,7 +58,7 @@ Scripts use the WebView engine, requiring Shadowrocket 2.2.78 or later.
 
 Surge and Stash scripts update once a day by default. To use a new version immediately, update manually in the app.
 
-See [Usage](docs/USAGE.md) for parameters, image generation, custom providers, etc.; see [Development](docs/DEVELOPMENT.md) to build it yourself.
+See [Usage](docs/USAGE.en.md) for parameters, image generation, custom providers, etc.; see [Development](docs/DEVELOPMENT.en.md) to build it yourself.
 
 > Verified on real devices: text answers and Visual Intelligence on Surge and Loon; follow-up chat and Gemini image generation syntax were tested by [@Rabbit-Spec](https://github.com/Rabbit-Spec) on iOS and Mac; Quantumult X remote rewrite import was tested by [@macdaox](https://github.com/macdaox) on a real device.
 > The rest—image generation, web search, Writing Tools, account names, runtime after Quantumult X import, and Stash—was not tested on a real device; it was written based on packet captures, official docs, and automated tests. The settings panel has a new UI and has not yet been checked on a real device.
