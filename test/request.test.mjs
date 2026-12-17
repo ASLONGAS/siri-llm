@@ -1122,3 +1122,58 @@ test("联网工具只给 Siri 对话：其他型号、写作工具、视觉智�
 	assert.deepEqual(up.requests[3].body.tools, DEEPSEEK_WEB_TOOLS);
 	assert.equal("tools" in up.requests[4].body, false, "重试时去掉了联网工具");
 });
+
+// ---------- 联网搜索（Responses / Claude）和画图并存 ----------
+
+const responsesToolCall = args => ({ output: [{ type: "function_call", call_id: "call_1", name: "generate_image", arguments: JSON.stringify(args) }] });
+const responsesText = text => ({ output: [{ type: "message", role: "assistant", content: [{ type: "output_text", text }] }] });
+/** 请求里带了哪些工具：自己的工具看名字，服务商执行的工具看类型 */
+const toolNames = body => (body.tools ?? []).map(tool => (tool.type && tool.type !== "function" ? tool.type : tool.name));
+
+test("联网搜索（Responses）和画图并存：上游不收联网工具时，先只去掉它，画图照旧", async t => {
+	const up = await startFakeProvider({
+		chat: req => {
+			const names = toolNames(req.body);
+			if (names.includes("web_search")) return { status: 400, body: { error: { message: "Unsupported tool type: web_search" } } };
+			return { body: names.includes("generate_image") ? responsesToolCall(PENGUIN) : responsesText("只能聊天") };
+		},
+		image: () => ({ body: { data: [{ b64_json: bytesToBase64(fakePng(800, 600, 4000)) }] } }),
+	});
+	t.after(() => up.close());
+	surge.reset();
+	const { frames } = await trigger({ args: drawArgs(up, { RelayFormat: "responses", WebSearch: "1" }), body: ask("嘿Siri让千问画一只小企鹅") });
+	assert.deepEqual(
+		up.requests.filter(req => req.url.endsWith("/responses")).map(req => toolNames(req.body)),
+		[["generate_image", "web_search"], ["generate_image"]],
+	);
+	assert.ok(imageUrlOf(frames).startsWith(`https://${IMAGE_HOST}${IMAGE_PATH}`), "联网工具被拒之后，画图还是画出来了");
+});
+
+test("联网搜索（Responses）和画图并存：上游连画图工具也不收时，再退一步，只聊天", async t => {
+	const up = await startFakeProvider({ chat: req => (req.body.tools ? { status: 400, body: { error: { message: "tools are not supported" } } } : { body: responsesText("只能聊天") }) });
+	t.after(() => up.close());
+	surge.reset();
+	const { json } = await trigger({ args: drawArgs(up, { RelayFormat: "responses", WebSearch: "1" }) });
+	assert.equal(json.content, "只能聊天");
+	assert.deepEqual(
+		up.requests.map(req => toolNames(req.body)),
+		[["generate_image", "web_search"], ["generate_image"], []],
+	);
+});
+
+test("联网搜索（Claude）和画图并存：管理员关了联网搜索（400 说 web search is not enabled）时，去掉联网工具重发，画图工具还在", async t => {
+	const up = await startFakeProvider({
+		chat: req =>
+			toolNames(req.body).includes("web_search_20250305")
+				? { status: 400, body: { type: "error", error: { type: "invalid_request_error", message: "Web search is not enabled for this organization." } } }
+				: { body: { content: [{ type: "text", text: "好的" }], stop_reason: "end_turn" } },
+	});
+	t.after(() => up.close());
+	surge.reset();
+	const { json } = await trigger({ args: drawArgs(up, { RelayFormat: "anthropic", WebSearch: "1" }) });
+	assert.equal(json.content, "好的");
+	assert.deepEqual(
+		up.requests.map(req => toolNames(req.body)),
+		[["generate_image", "web_search_20250305"], ["generate_image"]],
+	);
+});

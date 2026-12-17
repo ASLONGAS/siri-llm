@@ -21,7 +21,7 @@ Surge、Loon、Quantumult X、Stash、Shadowrocket 通用：把 Siri 的通用�
 
 写作工具的「撰写」和视觉智能也一并接管，每一项都能单独开关，关掉的原样交给千问。
 支持 Grok、Claude、GPT、Gemini、DeepSeek，以及 OpenAI 兼容和 Claude 格式的中转，还能添加自己的服务商。
-DeepSeek 可以打开联网搜索，回答附来源卡片。
+Responses、Claude 格式和 DeepSeek 可以打开联网搜索，回答附来源卡片。
 
 ## 打开方法
 
@@ -82,5 +82,5 @@ Surge 和 Stash 的脚本默认一天更新一次，想马上用新版，在工�
 - [@leozvc](https://github.com/leozvc)：提交了 Shadowrocket 的支持（专用模块、存储删除和平台识别）。
 - [@lijedi](https://github.com/lijedi)：提供了小火箭真机跑通文字问答的配置（WebView 引擎、读请求体），脚本引擎的写法参照了它。
 - [@shine1973](https://github.com/shine1973)：提交了 DeepSeek 联网搜索和来源引用卡片的实现。
+- [@flipped0119](https://github.com/flipped0119)：提交了中转的 Responses 格式、Responses 与 Claude 格式的联网搜索，以及 gpt-image 画图默认 JPEG，并在自己的中转上测试。
 - [@imbbbbb](https://github.com/imbbbbb)：提供了情感支持和精神鼓励。
-- [@flipped0119](https://github.com/flipped0119)：提交了中转支持 Responses 格式、通用联网搜索及 gpt-image 默认 JPEG 的 PR（[#4](https://github.com/SirilLM/siri-llm/pull/4)）。

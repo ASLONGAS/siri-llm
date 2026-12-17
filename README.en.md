@@ -21,7 +21,7 @@ Works with Surge, Loon, Quantumult X, Stash, and Shadowrocket: replace Siri's ge
 
 The "Compose" feature in Writing Tools and Visual Intelligence are also covered. Each feature can be toggled separately; when disabled, it falls back to Qwen as before.
 Supports Grok, Claude, GPT, Gemini, DeepSeek, plus OpenAI-compatible and Claude-format relays, and you can add custom providers.
-DeepSeek can enable web search, with source cards attached to answers.
+Responses, Claude formats, and DeepSeek can enable web search, with source cards attached to answers.
 
 ## Opening the Settings Panel
 
@@ -83,4 +83,4 @@ Bundles [@nsnanocat/util](https://github.com/NSNanoCat/util) (Apache-2.0); see [
 - [@lijedi](https://github.com/lijedi): provided a real-device Shadowrocket configuration for text Q&A (WebView engine, reading request body); the script-engine implementation follows it.
 - [@shine1973](https://github.com/shine1973): implemented DeepSeek web search and source citation cards.
 - [@imbbbbb](https://github.com/imbbbbb): provided emotional support and encouragement.
-- [@flipped0119](https://github.com/flipped0119): submitted the PR for Responses format in relay, broader web search, and default JPEG for gpt-image ([#4](https://github.com/SirilLM/siri-llm/pull/4)).
+- [@flipped0119](https://github.com/flipped0119): contributed the Responses format for relays, web search for the Responses and Claude formats, and default JPEG for gpt-image, and tested on their own relay.

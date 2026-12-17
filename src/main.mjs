@@ -65,7 +65,7 @@ function readRequest(raw, headers) {
 }
 
 /**
- * 请求模型。模型或中转不支持工具调用时，去掉工具再试一次（这时只能聊天，不能画图、不能联网搜索）。
+ * 请求模型。上游不接受工具时一级一级去掉再试：画图和联网都带着的话，先只去掉联网工具（画图照旧），还不行再全去掉（这时只能聊天，不能画图、不能联网搜索）。
  * @param {object} cfg resolveConfig 的成功结果（有 serverTools 的话一并带上）
  * @param {object[]} input 内部消息
  * @param {object[]|undefined} tools 可以让模型调用的工具
@@ -73,12 +73,17 @@ function readRequest(raw, headers) {
  * @returns {Promise<{text:string,toolCalls:object[],annotations?:object[]}>} 模型的回答
  */
 async function askModel(cfg, input, tools, left) {
-	try {
-		return await callModel(cfg, input, { tools, serverTools: cfg.serverTools, timeout: left() });
-	} catch (error) {
-		if (!(tools || cfg.serverTools) || !toolsRejected(error) || left() < MIN_SECONDS) throw error;
-		log.warn("模型或中转不支持工具调用，改用普通对话（不能画图，也不能联网搜索）");
-		return callModel(cfg, input, { timeout: left() });
+	const { serverTools } = cfg;
+	const steps = [{ tools, serverTools }];
+	if (tools && serverTools) steps.push({ tools });
+	if (tools || serverTools) steps.push({});
+	for (const [index, step] of steps.entries()) {
+		try {
+			return await callModel(cfg, input, { ...step, timeout: left() });
+		} catch (error) {
+			if (index === steps.length - 1 || !toolsRejected(error) || left() < MIN_SECONDS) throw error;
+			log.warn(steps[index + 1].tools ? "上游不接受联网搜索工具，这次不联网（画图照常）" : "模型或中转不支持工具调用，改用普通对话（不能画图，也不能联网搜索）");
+		}
 	}
 }
 
