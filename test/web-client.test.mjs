@@ -1059,7 +1059,7 @@ test("思考强度：按对话和绘图模型动态切换下拉档位；接口�
 	// 2. 绘图思考强度：Nano Banana 3 下拉 → 3.1-flash-image 两档 → 3-pro-image 固定 high → 未知模型手填
 	assert.deepEqual(
 		panel.select("绘图", "思考强度").children.map(option => option.value),
-		["", "minimal", "low", "medium", "high"],
+		["", "minimal", "medium", "high"],
 	);
 	panel.type(panel.input("绘图", "模型"), "gemini-3.1-flash-image-preview");
 	assert.deepEqual(
