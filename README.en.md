@@ -32,7 +32,7 @@ Models, keys, prompts, and individual toggles can all be changed there. Surge, L
 
 Enable MITM and trust the certificate first, then install for your tool.
 
-### Surge Module
+### Surge/Egern Module
 
 https://raw.githubusercontent.com/SirilLM/siri-llm/main/Siri.LLM.sgmodule
 

@@ -32,7 +32,7 @@ DeepSeek 可以打开联网搜索，回答附来源卡片。
 
 先开启 MITM 并信任证书，再按你用的工具安装。
 
-### Surge 模块
+### Surge/Egern 模块
 
 https://raw.githubusercontent.com/SirilLM/siri-llm/main/Siri.LLM.sgmodule
 
