@@ -67,8 +67,9 @@ Surge、Loon、Quantumult X、Stash、Shadowrocket 通用：把 Siri 的通用�
 | `GeminiKey`、`GeminiModel` | Gemini 的密钥和模型名 |
 | `DeepSeekKey`、`DeepSeekModel` | DeepSeek 的密钥和模型名 |
 | `RelayURL`、`RelayKey`、`RelayModel`、`RelayFormat` | 普通中转：地址、密钥、模型名、格式（`openai`、`responses` 或 `anthropic`） |
-| `WebSearch` | 联网搜索：默认 `0`（关闭），填 `1` 打开。支持 Responses 格式、Claude 格式（含中转与自定义服务商）以及 DeepSeek 的 `deepseek-flash`，见[联网搜索](#联网搜索) |
-| `ImageProvider`、`ImageModel` | 用哪一家画图（`grok` / `openai` / `gemini` / `relay`，留空表示不画图）和模型名 |
+| `ThinkingLevel` | 对话思考强度：留空按内置自动策略；支持模型对应的档位或自定义值，在设置面板里会按所选模型自动切换下拉选项或手填框 |
+| `WebSearch` | 联网搜索：默认 `0`（关闭），填 `1` 打开。支持内置 Grok / Claude / ChatGPT / Gemini / DeepSeek（`deepseek-flash`），以及 Responses / Claude 格式的中转与自定义服务商，用于 Siri 对话和视觉智能，见[联网搜索](#联网搜索) |
+| `ImageProvider`、`ImageModel`、`ImageThinkingLevel` | 用哪一家画图（`grok` / `openai` / `gemini` / `relay`，留空表示不画图）、模型名与绘图思考强度（留空按内置自动策略；Gemini Nano Banana 默认 `minimal`） |
 | `SystemPrompt` | 系统提示词，留空用内置的 |
 | `ComposePrompt` | 创作（写作工具里的「撰写」）的提示词，留空用内置的 |
 | `VisionPrompt` | 视觉智能（相机识图）的提示词，留空用内置的 |
@@ -81,7 +82,7 @@ Surge、Loon、Quantumult X、Stash、Shadowrocket 通用：把 Siri 的通用�
 
 - **密钥必须是开发者平台的 API 密钥。** Claude、ChatGPT 的网页版订阅登录不能用。
 - 模型名默认值只是参考，请改成你的账号能用的名称。
-- 三家内置预设会在对话请求里固定带一个参数：Grok 的 `grok-4.3` 到 `grok-4.7` 带 `reasoning_effort: "low"`（默认强度要等十几秒甚至更久）；DeepSeek 带 `thinking: {"type": "disabled"}`（默认开思考，而带工具的请求要回传全部历史思考内容，否则报 400；关掉和原来的 `deepseek-chat` 一样）；GPT 用默认的 `gpt-6-luna` 时带 `reasoning_effort: "none"`（Chat Completions 里 GPT-6 系列只有这样才能带工具）。想自己控制参数，用自定义服务商的「额外请求体参数」。
+- 三家内置预设会在对话请求里默认带思考强度参数（留空即走自动策略，也可在设置面板「模型」页的「思考强度」里按所选模型直接调整）：Grok（走 Responses 接口）的 `grok-4.3` 到 `grok-4.7` 默认 `reasoning: {"effort": "low"}`（默认强度要等十几秒甚至更久）；Gemini 的 `gemini-3` / `gemini-4` 非 `lite` 型号（如 `gemini-4-neon`）默认 `generationConfig.thinkingConfig.thinkingLevel: "LOW"`（默认 `HIGH` / `MEDIUM` 在非流式下易触发 Siri 与视觉智能超时；`flash-lite` 默认 `minimal` 不改）；DeepSeek 默认 `thinking: {"type": "disabled"}`（默认开思考，而带工具的请求要回传全部历史思考内容，否则报 400；关掉和原来的 `deepseek-chat` 一样）。内置 ChatGPT 已直接走 Responses 接口，不再需要 Chat Completions 里的 `reasoning_effort: "none"` 限制。想覆盖更多参数，还可使用自定义服务商的「额外请求体参数」。
 - 模块参数里的文本不要出现英文双引号。`& = % +` 等字符可以放心用。（在设置面板里写系统提示词没有这个限制。）
 - 中转地址写到 `/v1` 为止，只写域名时自动补 `/v1`；也可以直接写完整的接口地址。
 - 中转如果是自己搭的、不需要密钥，`RelayKey` 可以留空。
@@ -164,12 +165,12 @@ Surge、Loon、Quantumult X、Stash、Shadowrocket 通用：把 Siri 的通用�
 | `relay` | 必须填 `ImageModel` | `RelayKey`，地址用 `RelayURL` |
 
 - Gemini 画图走原生的 `:generateContent`，需要付费的密钥。Imagen 系列已经下线，填了会直接提示。
-- 支持基于原图改图（修图、换背景、转风格）：在 Siri 里附带照片（或在带照片的会话里追问）要求改图时，模型可把对话中最近一次用户发送的照片（最多 4 张）一起传给绘图接口。目前支持 **Gemini**（原生 `:generateContent` 附带 `inlineData`）、**ChatGPT**（`api.openai.com` 的 JSON 版 `/images/edits`）和 **Grok**（`api.x.ai` 的 JSON 版 `/images/edits`）；普通中转地址不能改图：模型要求改图时会直接提示；只是带着照片、没有要求改图时，照旧按文字画图。
+- 支持基于原图与上一轮生成图连续改图（修图、换背景、转风格）：在 Siri 里附带照片（或在带照片 / 已画图的会话里追问）要求改图时，模型可把对话中最近一次用户照片（最多 4 张）或上一轮本地保存的生成图一起传给绘图接口。目前支持 **Gemini**（原生 `:generateContent` 附带 `inlineData`）、**ChatGPT**（`api.openai.com` 的 JSON 版 `/images/edits`）和 **Grok**（`api.x.ai` 的 JSON 版 `/images/edits`）；普通中转地址不能改图：模型要求改图时会直接提示；只是带着照片、没有要求改图时，照旧按文字画图。
 - 自定义服务商或中转的地址是 `generativelanguage.googleapis.com` 时，画图也走 Gemini 原生接口；别的地址一律用 OpenAI 风格的 `/images/generations`（模型名以 `gpt-image` 开头时自动要求 JPEG，避免大图超过本地存储上限；上游不认这个参数、回 400 时，去掉它再请求一次）。
 - 对话模型要支持工具调用（这几家的官方接口都支持，中转要看它背后接的模型）。不支持时，脚本会去掉工具再试一次，这时只能聊天、不能画图。
-- GPT 的 `gpt-6.2-sol` 等型号在 Chat Completions 里不能带工具。要画图就用默认的 `gpt-6-luna`，或者在中转 / 自定义服务商里选 OpenAI Responses 格式。
+- 内置官方 ChatGPT 已直接走 OpenAI Responses 接口，`gpt-6-luna`、`gpt-6.2-sol` 等型号均可直接带画图和联网工具；如果通过中转或自定义服务商使用 `gpt-6.2-sol`，请选择 OpenAI Responses 格式。
 - Claude、DeepSeek 自己不能画图，可以用它们对话、用别家画图。
-- DeepSeek 或经 Claude 接口调 Gemini 打开[联网搜索](#联网搜索)后不能同时画图；Responses 格式与 Claude 模型可同时使用。
+- DeepSeek、内置 Gemini（原生 Google Search）以及经 Claude 接口调 Gemini 打开[联网搜索](#联网搜索)后，单次请求不能同时携带搜索和画图工具，由模型在首轮自动判断并切换（画图或改图直接生图，需要实时信息再切服务端联网搜索）；内置 ChatGPT / Grok（Responses 格式）与 Claude 模型可直接同请求共存。
 - 本地最多保留最近 5 张图（合计约 18 MB 以内），单张不能超过 9 MB。
 - 画图比对话慢，建议 `Timeout` 设到 60 秒以上。对话和画图共用这一个时间额度；画图的生成和下载加起来不超过它。
 - 要让 Surge 能拦下图片请求，模块会把 `yabuli-sh-prod.oss-cn-shanghai.aliyuncs.com` 加进 MITM 主机名。千问真实生成的图片路径不一样，不会被拦。
@@ -180,14 +181,15 @@ Surge、Loon、Quantumult X、Stash、Shadowrocket 通用：把 Siri 的通用�
 
 ## 联网搜索
 
-默认关闭。把 `WebSearch` 设成 `1`，或在设置面板「模型」页打开「联网搜索」，Siri 对话和面板的「测试连接」就会在需要时先上网搜索再回答。
+默认关闭。把 `WebSearch` 设成 `1`，或在设置面板「模型」页打开「联网搜索」，Siri 对话、视觉智能和面板的「测试连接」就会在需要时先上网搜索再回答。
 
 - 支持以下配置：
-  - **OpenAI Responses 格式**（中转选 `responses` 或自定义服务商选 OpenAI Responses）：自动带上 `{"type": "web_search"}`，可与画图同时使用。
-  - **Claude 格式**（内置 Claude、中转选 `anthropic` 或自定义服务商选 Claude 格式）：自动带上 `web_search_20250305`。Claude 模型可与画图共存；若经兼容中转在 Claude 格式下调用 Gemini（映射为 Google Search），为满足上游限制会暂停画图工具。
-  - **DeepSeek 的 `deepseek-flash`**：带上 `deepseek_web_search` 与 `deepseek_read_url` 两个工具，关闭思考，打开后不能画图（原因见[已知限制](#已知限制)）。
-- 回答下面附来源卡片。模块把各家返回的引用（`message.annotations`、Responses `annotations`、Anthropic `citations` 及 `web_search_tool_result`）统一转成千问的 `url_citation`：同一个网址只留一条，只收 http(s) 开头的，最多 20 条。
-- 只用于 Siri 对话（及面板测试），写作工具和视觉智能不联网。
+  - **OpenAI / Grok Responses 格式**（内置 ChatGPT、内置 Grok、中转选 `responses` 或自定义服务商选 OpenAI Responses）：自动带上 `{"type": "web_search"}`，可与画图同时使用。
+  - **Gemini 原生格式**（内置 Gemini，走 `:generateContent`）：自动带上 `{"google_search": {}}`；与画图由模型自动切换。
+  - **Claude 格式**（内置 Claude、中转选 `anthropic` 或自定义服务商选 Claude 格式）：自动带上 `web_search_20250305`。Claude 模型可与画图同请求共存；若经兼容中转在 Claude 格式下调用 Gemini（映射为 Google Search），与画图由模型自动切换。
+  - **DeepSeek 的 `deepseek-flash`**：带上 `deepseek_web_search` 与 `deepseek_read_url` 两个工具，关闭思考，与画图由模型自动切换（上游限制原因见[已知限制](#已知限制)）。
+- 回答下面附来源卡片。模块把各家返回的引用（`message.annotations`、Responses `annotations`、xAI 顶层 `citations`、Gemini `groundingMetadata.groundingChunks`、Anthropic `citations` 及 `web_search_tool_result`）统一转成千问的 `url_citation`：同一个网址只留一条，只收 http(s) 开头的，最多 20 条。
+- 用于 Siri 对话、视觉智能（及面板测试）；写作工具不联网。
 - 上游拒绝工具时一级一级去掉再试：联网和画图都开着，先只去掉联网（画图照旧，这次回答不联网），还被拒才全去掉（只能聊天）。Claude 的管理员关了联网搜索时也这样处理，日志里有说明。
 - 追问时只带上回答文字，上一轮读过的链接内容不会带上。
 - 搜索比普通回答慢，等不到结果就把 `Timeout` 调大。
@@ -224,7 +226,7 @@ iOS 的写作工具里的「撰写」也用千问。它和 Siri 发到同一个�
 
 相机的「视觉智能」（对着东西拍一下，问这是什么）也用千问。它和 Siri 发到同一个地址，User-Agent 是 `VisualIntelligence`，`response_configuration_group_id` 是 `siri.visualIntelligenceCamera`；用户消息里只有一张照片，没有文字。要求返回的 JSON 和 Siri 对话一样（`content`、`suggestions`、`summary`）。
 
-- **提示词**：模型能识图，就用视觉智能自己的提示词（内置的：先说明图里主要是什么，有文字就读出来并翻译成中文，简洁、不寒暄，看不清就如实说）。想换，用 `VisionPrompt`，或者设置面板里的「视觉智能提示词」。不带任何工具，也不画图。
+- **提示词**：模型能识图，就用视觉智能自己的提示词（内置的：先说明图里主要是什么，有文字就读出来并翻译成中文，简洁、不寒暄，看不清就如实说）。想换，用 `VisionPrompt`，或者设置面板里的「视觉智能提示词」。不画图；打开[联网搜索](#联网搜索)且当前模型支持时，会先搜索再回答并附来源卡片，上游不接受工具时自动退回普通识图。
 - **要能识图的模型**：Grok、Claude、GPT、Gemini、DeepSeek 和中转默认当成能识图的。只有 DeepSeek 的 `deepseek-v4-pro` 例外：官方说明它不支持图片，会当成不能识图（`deepseek-flash` 可以）。
 - **模型不能识图时**，不去问模型（问了也只会瞎编），直接在回答里说明，并告诉你两条出路：换成能识图的模型，或者在「接管」里关掉视觉智能，让它交给千问。
 - **追问**：接着问时，请求里只有新的一句话，照片从存下的前文里一起带上，见[追问](#追问)。
@@ -361,7 +363,7 @@ iOS 的写作工具里的「撰写」也用千问。它和 Siri 发到同一个�
 
 - **要等模型写完才会显示。** Surge 的脚本只能一次性返回整个响应，没有逐字出现的效果。写长文请用速度快的模型，并把 `Timeout` 调大。
 - **没有文件、紧急呼叫这些工具，联网搜索要自己打开。** Siri 请求里带的这几个工具声明会被忽略。联网搜索见[联网搜索](#联网搜索)；没打开或接口不支持时，问天气、新闻这类需要实时数据的问题，模型可能会编造答案。
-- **DeepSeek 的联网搜索打开后不画图。** 关闭思考时，接口不让联网工具和画图这类客户端工具一起发（[@TFOjojo](https://github.com/TFOjojo) 用真实密钥试过，回 400）；打开思考可以一起发，但联网会变成耗时更长的「深度思考搜索」，续聊时还要把之前的思考内容传回去，模块没有这样做，细节见[开发说明](DEVELOPMENT.md)。联网搜索本身由 [@find-deer-by-dust](https://github.com/find-deer-by-dust) 用真实密钥试过，正常。Responses 和 Claude 格式的联网搜索由 [@flipped0119](https://github.com/flipped0119) 在自己的中转上试过，正常。来源卡片的 Siri 事件名和字段来自 [@shine1973](https://github.com/shine1973) 的提交，没有对照千问的真实响应。
+- **DeepSeek / Gemini 原生联网搜索与画图不能同请求混发，改由模型首轮双工具自动切换。** DeepSeek 关闭思考时，接口不让联网工具和画图这类客户端工具一起发（[@TFOjojo](https://github.com/TFOjojo) 用真实密钥试过，回 400）；打开思考可以一起发，但联网会变成耗时更长的「深度思考搜索」，续聊时还要把之前的思考内容传回去，模块默认不这样做，细节见[开发说明](DEVELOPMENT.md)。联网搜索本身由 [@find-deer-by-dust](https://github.com/find-deer-by-dust) 用真实密钥试过，正常。Responses 和 Claude 格式的联网搜索由 [@flipped0119](https://github.com/flipped0119) 在自己的中转上试过，正常。来源卡片的 Siri 事件名和字段来自 [@shine1973](https://github.com/shine1973) 的提交，没有对照千问的真实响应。
 - **真机上验证过文字回答**（iOS 27.3 的 Siri 能正常显示，Surge 和 Loon 都试过）。续聊和 Gemini 画图的写法由 [@Rabbit-Spec](https://github.com/Rabbit-Spec) 在 iOS 和 Mac 上测试过。画图和设置页账号名由 [@find-deer-by-dust](https://github.com/find-deer-by-dust) 在 Shadowrocket 上试过，正常。
 - **Quantumult X、Stash 的脚本没有在真机上用过。** Quantumult X 的远程重写导入由 [@macdaox](https://github.com/macdaox) 在真机上试过，正常；配置文件的写法对照各家官方文档，脚本在模拟的运行环境里跑过。没验证的有：Quantumult X 的「原样放行」和存大图、Stash 磁贴点一下跳到面板、Stash 的覆写参数（表单显示，以及脚本的 `argument` 里 `${args.名称|json}` 能不能被代入：官方文档只给了定时脚本的例子）。
 - **Shadowrocket 没有官方的模块文档。** 写法依据官方更新日志（WebView 引擎自 2.2.78 起支持）和 [@lijedi](https://github.com/lijedi) 在真机上跑通的配置。[@find-deer-by-dust](https://github.com/find-deer-by-dust) 在 2.2.93、iOS 27.3 上实测：Siri 对话、写作工具、视觉智能、设置页账号名、画图、自定义提示词都被接管，DeepSeek 的余额和联网搜索正常。画图要脚本提前返回二进制响应，更新日志里这项修复在 2.2.83 测试版，更早的版本可能不对。`Policy` 没验证过：util 把它写成 `X-Surge-Proxy` 请求头，小火箭认不认没查到。
