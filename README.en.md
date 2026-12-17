@@ -82,3 +82,4 @@ Bundles [@nsnanocat/util](https://github.com/NSNanoCat/util) (Apache-2.0); see [
 - [@leozvc](https://github.com/leozvc): contributed Shadowrocket support (dedicated module, storage deletion, and platform detection).
 - [@lijedi](https://github.com/lijedi): provided a real-device Shadowrocket configuration for text Q&A (WebView engine, reading request body); the script-engine implementation follows it.
 - [@shine1973](https://github.com/shine1973): implemented DeepSeek web search and source citation cards.
+- [@imbbbbb](https://github.com/imbbbbb): provided emotional support and encouragement.

@@ -82,3 +82,4 @@ Surge 和 Stash 的脚本默认一天更新一次，想马上用新版，在工�
 - [@leozvc](https://github.com/leozvc)：提交了 Shadowrocket 的支持（专用模块、存储删除和平台识别）。
 - [@lijedi](https://github.com/lijedi)：提供了小火箭真机跑通文字问答的配置（WebView 引擎、读请求体），脚本引擎的写法参照了它。
 - [@shine1973](https://github.com/shine1973)：提交了 DeepSeek 联网搜索和来源引用卡片的实现。
+- [@imbbbbb](https://github.com/imbbbbb)：提供了情感支持和精神鼓励。
