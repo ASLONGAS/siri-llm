@@ -102,6 +102,9 @@ function imageExtra(baseURL, model, own = {}, thinkingLevel = "") {
 	return { extra: { ...soft, ...own, ...explicit }, ...(Object.keys(soft).length > 0 && { optionalExtra: Object.keys(soft) }) };
 }
 
+// 授权只对保存的完整绘图地址生效，切换中转时不沿用。
+const editPermission = (args, baseURL) => normalizeRelayURL(args.ImageEditURL ?? "") === baseURL ? { openAIEdit: true } : {};
+
 /**
  * 整理画图配置。画图和对话共用同一家的密钥，所以只需要再选「谁来画」和模型名。
  * @param {Record<string, string>} args 参数
@@ -126,7 +129,7 @@ function resolveImage(args) {
 	const gone = imagenGone(baseURL, model);
 	if (gone) return failed(gone);
 	if (!key && name !== "relay") return failed(`${preset.label} 的密钥（${preset.arg}Key）没填，画图要用它。`);
-	return { ok: true, provider: name, label: preset.label, baseURL, key, model, ...imageExtra(baseURL, model, preset.image.body?.(model), text("ImageThinkingLevel")) };
+	return { ok: true, provider: name, label: preset.label, baseURL, key, model, ...(name === "relay" && editPermission(args, baseURL)), ...imageExtra(baseURL, model, preset.image.body?.(model), text("ImageThinkingLevel")) };
 }
 
 /**
@@ -153,6 +156,7 @@ function resolveCustomImage(args, id) {
 		baseURL,
 		key: profile.key,
 		model,
+		...editPermission(args, baseURL),
 		...imageExtra(baseURL, model, {}, args.ImageThinkingLevel ?? ""),
 		...(profile.userAgent && { userAgent: profile.userAgent }),
 		...(Object.keys(profile.headers).length > 0 && { headers: profile.headers }),
