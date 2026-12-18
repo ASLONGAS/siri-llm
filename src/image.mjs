@@ -56,6 +56,10 @@ export const IMAGE_TOOL = {
 	},
 };
 
+function buildOpenAIEditBody(image, prompt, images) {
+	return { model: image.model, prompt, images: images.map(img => ({ image_url: dataUrl(img) })), ...image.extra };
+}
+
 /**
  * 构造画图或改图请求。地址是 Google 的，走 Gemini 原生的 :generateContent
  * （Nano Banana 只有这一条路；Google 的 OpenAI 兼容层会把 /images/generations 转成已经下线的 Imagen :predict，直接 404）；
@@ -83,7 +87,7 @@ export function buildImageRequest(image, prompt, images = []) {
 			return {
 				url: endpoint(root, "/images/edits"),
 				headers: auth,
-				body: JSON.stringify({ model: image.model, prompt, images: images.map(img => ({ image_url: dataUrl(img) })), ...image.extra }),
+				body: JSON.stringify(buildOpenAIEditBody(image, prompt, images)),
 			};
 		}
 		if (isXAIURL(image.baseURL)) {
