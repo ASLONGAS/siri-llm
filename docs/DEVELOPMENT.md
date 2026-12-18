@@ -71,6 +71,11 @@ src/constants.mjs    要拦截的主机名与 pattern
 src/arguments.mjs    模块参数表（各工具的配置文件由它生成）
 src/module.mjs       生成五个配置：.sgmodule（Surge）、.lpx（Loon）、.quanx.conf（Quantumult X，给远程重写用，不带段头）、.stoverride（Stash）、.shadowrocket.sgmodule（Shadowrocket，没有 [Panel] 和参数，脚本用 WebView 引擎）
 src/deps.mjs         统一从 util 取用工具；补上 Loon / Stash / Shadowrocket 删存储、Quantumult X 取二进制
+src/request.entry.mjs  esbuild 入口：打包成 dist/SiriLLM.request.js（对话脚本）
+src/account.entry.mjs  esbuild 入口：打包成 dist/SiriLLM.account.js（账号信息脚本）
+src/image.entry.mjs    esbuild 入口：打包成 dist/SiriLLM.image.js（本地图片脚本）
+src/panel.entry.mjs    esbuild 入口：打包成 dist/SiriLLM.panel.js（Surge 面板脚本）
+src/web.entry.mjs      esbuild 入口：打包成 dist/SiriLLM.web.js（设置面板脚本）
 dev/panel-server.mjs 在电脑上预览设置面板（npm run dev）
 test/fake-dom.mjs、test/panel-harness.mjs  在 Node 里运行设置面板网页端程序的假浏览器和测试台
 test/glass-env.mjs   主题脚本的假浏览器（假 localStorage、matchMedia、theme-color 标签、滚动事件）和假的 siriGlass
