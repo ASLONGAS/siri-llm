@@ -527,7 +527,7 @@ export function client(boot) {
 			picker,
 			textRow({ title: "名称", name: field("Name"), placeholder: "给它起个名字", onedit: rename }),
 			selectRow({ title: "接口格式", name: field("Format"), options: view.formats.map(entry => ({ value: entry.id, label: entry.label })), fallback: "openai", after: () => renderOne("model") }),
-			textRow({ title: "地址", name: field("URL"), placeholder: info.urlPlaceholder }),
+			textRow({ title: "地址", name: field("URL"), placeholder: info.urlPlaceholder, onedit: () => renderOne("image") }),
 			textRow({ title: info.modelTitle, name: field("Model"), placeholder: "必填", after: item.format === "azure" ? null : linkButton("选择", () => pickModel("chat")), onedit: thinking.refresh }),
 			thinking.slot,
 			secretRow("密钥", item),
@@ -593,7 +593,7 @@ export function client(boot) {
 		const rows = [providerRow()];
 		if (item.missing) return group("对话模型", rows, "这个服务商已经删除了，请重新选一家。", MODEL_HINT);
 		if (item.relay) {
-			rows.push(textRow({ title: "地址", name: "RelayURL", placeholder: "https://example.com/v1" }));
+			rows.push(textRow({ title: "地址", name: "RelayURL", placeholder: "https://example.com/v1", onedit: () => renderOne("image") }));
 			rows.push(
 				row(
 					label("接口格式"),
@@ -642,6 +642,20 @@ export function client(boot) {
 			const thinking = thinkingSlotRow("image", "ImageThinkingLevel", imgModel);
 			rows.push(textRow({ title: "模型", name: "ImageModel", placeholder: item.image.model || "必填", after: linkButton("选择", () => pickModel("image")), onedit: thinking.refresh }));
 			rows.push(thinking.slot);
+			if (item.relay || item.custom) {
+				const address = (() => {
+					const url = val(item.relay ? "RelayURL" : fieldName(item.cid, "URL")).trim().replace(/\/+$/, "");
+					return /^https?:\/\/[^/]+$/i.test(url) ? url + "/v1" : url;
+				})();
+				const on = !!address && val("ImageEditURL") === address;
+				rows.push(row(
+					grow(label("中转改图"), h("p", { class: "hint" }, "开启后会把参考照片发给当前绘图地址。仅限支持 OpenAI JSON /images/edits 的可信服务。")),
+					!address ? h("span", { class: "hint" }, "请先填写地址") : switchControl(on, "中转改图", next => {
+						edit("ImageEditURL", next ? address : "");
+						renderPage();
+					}),
+				));
+			}
 			if (item.id !== chat.id) rows.push(secretRow("密钥", item), clearKeyRow(item, "image"));
 			rows.push(areaRow({ value: ui.drawText, placeholder: "画什么，不填就画一只小企鹅", rows: 2, oninput: event => (ui.drawText = event.target.value) }));
 			rows.push(actionRow(button({ text: "画一张试试", primary: true, busy: ui.drawBusy, onclick: runDraw })));

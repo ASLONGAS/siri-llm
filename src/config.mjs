@@ -124,7 +124,7 @@ function resolveImage(args) {
 	const gone = imagenGone(baseURL, model);
 	if (gone) return failed(gone);
 	if (!key && name !== "relay") return failed(`${preset.label} 的密钥（${preset.arg}Key）没填，画图要用它。`);
-	return { ok: true, provider: name, label: preset.label, baseURL, key, model, ...imageExtra(baseURL, model, preset.image.body?.(model), text("ImageThinkingLevel")) };
+	return { ok: true, provider: name, label: preset.label, baseURL, key, model, ...(name === "relay" && normalizeRelayURL(text("ImageEditURL")) === baseURL && { openAIEdit: true }), ...imageExtra(baseURL, model, preset.image.body?.(model), text("ImageThinkingLevel")) };
 }
 
 /**
@@ -151,6 +151,7 @@ function resolveCustomImage(args, id) {
 		baseURL,
 		key: profile.key,
 		model,
+		...(normalizeRelayURL(args.ImageEditURL ?? "") === baseURL && { openAIEdit: true }),
 		...imageExtra(baseURL, model, {}, args.ImageThinkingLevel ?? ""),
 		...(profile.userAgent && { userAgent: profile.userAgent }),
 		...(Object.keys(profile.headers).length > 0 && { headers: profile.headers }),
