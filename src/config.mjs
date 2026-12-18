@@ -92,10 +92,12 @@ export const IMAGE_PROVIDERS = Object.keys(PROVIDERS).filter(name => PROVIDERS[n
 /** Imagen 已从 Gemini API 下线，发过去只会 404；Google 的地址配了 imagen 模型时，直接说明该换什么 */
 const imagenGone = (baseURL, model) => (isGeminiURL(baseURL) && /^(?:models\/)?imagen/i.test(model) ? "Imagen 系列已经从 Gemini API 下线，请把绘图模型（ImageModel）改成 gemini-nano-banana-3。" : "");
 
-/** 画图请求的额外参数：gpt-image 默认要 JPEG；Gemini 绘图按依据表的自动预设（如 Nano Banana 3 默认 MINIMAL）提速（均标为 optionalExtra）。用户显式配置了 ImageThinkingLevel 时以用户为准 */
+/** 画图请求的额外参数：gpt-image 默认要 JPEG；Gemini 绘图按依据表的自动预设（如 Nano Banana 3 默认 MINIMAL）提速（均标为 optionalExtra）。模型允许调整时，用户显式配置的 ImageThinkingLevel 优先 */
 function imageExtra(baseURL, model, own = {}, thinkingLevel = "") {
-	const explicit = buildImageThinkingExtra(baseURL, thinkingLevel);
-	const autoThinking = isGeminiURL(baseURL) && !explicit && !("thinkingConfig" in own) ? findThinkingEntry(model, "image")?.preset : "";
+	const entry = findThinkingEntry(model, "image");
+	const adjustable = !entry?.unsupported && !entry?.fixed;
+	const explicit = adjustable ? buildImageThinkingExtra(baseURL, thinkingLevel) : null;
+	const autoThinking = adjustable && isGeminiURL(baseURL) && !explicit && !("thinkingConfig" in own) ? entry?.preset : "";
 	const soft = autoThinking ? buildImageThinkingExtra(baseURL, autoThinking) : !isGeminiURL(baseURL) && /^gpt-image/i.test(model) && !("output_format" in own) ? { output_format: "jpeg" } : {};
 	return { extra: { ...soft, ...own, ...explicit }, ...(Object.keys(soft).length > 0 && { optionalExtra: Object.keys(soft) }) };
 }
