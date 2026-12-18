@@ -546,7 +546,7 @@ test("绘图：没选服务商时只有一行；选了才出现模型、测试�
 	);
 
 	panel.choose(panel.select("绘图", "服务商"), "relay");
-	assert.deepEqual(panel.labels("绘图"), ["服务商", "模型", "思考强度"]);
+	assert.deepEqual(panel.labels("绘图"), ["服务商", "模型", "思考强度", "绘图协议"]);
 	assert.match(panel.section("绘图").querySelector(".foot").textContent, /和对话用的是同一把密钥/);
 	assert.equal(panel.hasButton("画一张试试"), true);
 
@@ -1094,4 +1094,25 @@ test("思考强度：按对话和绘图模型动态切换下拉档位；接口�
 	);
 	panel.type(panel.input("对话模型", "模型"), "claude-no-think");
 	assert.match(panel.value("对话模型", "思考强度"), /接口返回该模型不支持思考/);
+});
+
+test("异步绘图：面板切换协议、只提交、手动取回", async t => {
+	const png = fakePng(64, 64, 500);
+	const up = await startFakeProvider({
+		other: req => req.url.endsWith("/async")
+			? { status: 202, body: { task_id: "draw1", status: "processing" } }
+			: { body: { task_id: "draw1", status: "completed", result: { data: [{ b64_json: bytesToBase64(png) }] } } },
+	});
+	t.after(() => up.close());
+	const panel = await openPanel({ args: { ...RELAY, RelayURL: up.url, ImageProvider: "relay", ImageModel: "img" } });
+	panel.go("模型");
+	panel.choose(panel.select("绘图", "绘图协议"), "sub2api");
+	panel.choose(panel.select("绘图", "自动轮询"), "0");
+	panel.button("画一张试试").click();
+	await panel.settle();
+	assert.match(panel.section("绘图").textContent, /正在生成/);
+	panel.button("取回").click();
+	await panel.settle();
+	assert.equal(panel.section("绘图").querySelector("img").attrs.src, "data:image/png;base64," + bytesToBase64(png));
+	assert.deepEqual(up.requests.map(r => r.url), ["/v1/images/generations/async", "/v1/images/tasks/draw1"]);
 });
