@@ -71,6 +71,11 @@ src/constants.mjs     Hostnames and patterns to intercept
 src/arguments.mjs     Module argument table (configs for all tools are generated from it)
 src/module.mjs        Generate five configs: .sgmodule (Surge), .lpx (Loon), .quanx.conf (Quantumult X, for remote rewrite, without section header), .stoverride (Stash), .shadowrocket.sgmodule (Shadowrocket, no [Panel] or arguments; scripts use WebView engine)
 src/deps.mjs          Unified access to util helpers; fills in Loon / Stash / Shadowrocket storage deletion and Quantumult X binary download
+src/request.entry.mjs  esbuild entry: bundles to dist/SiriLLM.request.js (chat script)
+src/account.entry.mjs  esbuild entry: bundles to dist/SiriLLM.account.js (account-info script)
+src/image.entry.mjs    esbuild entry: bundles to dist/SiriLLM.image.js (local image script)
+src/panel.entry.mjs    esbuild entry: bundles to dist/SiriLLM.panel.js (Surge panel script)
+src/web.entry.mjs      esbuild entry: bundles to dist/SiriLLM.web.js (settings panel script)
 dev/panel-server.mjs  Preview settings panel on desktop (npm run dev)
 test/fake-dom.mjs, test/panel-harness.mjs  Fake browser and harness for running panel web client in Node
 test/glass-env.mjs    Fake browser for theme script (fake localStorage, matchMedia, theme-color meta tag, scroll events) and fake siriGlass
